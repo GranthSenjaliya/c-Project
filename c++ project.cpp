@@ -1,221 +1,237 @@
 #include <iostream>
 #include <fstream>
-#include <vector>
+#include <sstream>
+#include <string>
 using namespace std;
 
-// -------------------- BASE CLASS --------------------
-class Person {
-protected:
-    string name;
-    string phone;
+class ServiceCenter {
+private:
+    string name, phone, vehicleNo, model, date;
+    int serviceCount;
+    int services[10];
+    float totalCost;
 
 public:
-    void getPersonDetails() {
-        cout << "Enter Name: ";
-        cin >> name;
+    void addRecord() {
+        cin.ignore();
+
+        cout << "\nEnter Customer Name: ";
+        getline(cin, name);
+
         cout << "Enter Phone: ";
-        cin >> phone;
-    }
+        getline(cin, phone);
 
-    void showPersonDetails() {
-        cout << "Name: " << name << endl;
-        cout << "Phone: " << phone << endl;
-    }
-};
-
-// -------------------- CUSTOMER CLASS --------------------
-class Customer : public Person {
-private:
-    int customerID;
-
-public:
-    void addCustomer() {
-        cout << "Enter Customer ID: ";
-        cin >> customerID;
-        getPersonDetails();
-    }
-
-    void showCustomer() {
-        cout << "\nCustomer ID: " << customerID << endl;
-        showPersonDetails();
-    }
-
-    int getID() { return customerID; }
-
-    void saveToFile() {
-        ofstream file("customers.txt", ios::app);
-        file << customerID << " " << name << " " << phone << endl;
-        file.close();
-    }
-};
-
-// -------------------- VEHICLE CLASS --------------------
-class Vehicle {
-private:
-    string vehicleNumber;
-    string model;
-
-public:
-    void addVehicle() {
         cout << "Enter Vehicle Number: ";
-        cin >> vehicleNumber;
+        getline(cin, vehicleNo);
+
         cout << "Enter Model: ";
-        cin >> model;
-    }
+        getline(cin, model);
 
-    void showVehicle() {
-        cout << "Vehicle Number: " << vehicleNumber << endl;
-        cout << "Model: " << model << endl;
-    }
-};
+        cout << "Enter Service Date: ";
+        getline(cin, date);
 
-// -------------------- SERVICE CLASS --------------------
-class Service {
-private:
-    int customerID;
-    string serviceType;
-    string status;
+        cout << "\nHow many services (max 5): ";
+        cin >> serviceCount;
 
-public:
-    void bookService() {
-        cout << "Enter Customer ID: ";
-        cin >> customerID;
-        cout << "Enter Service Type: ";
-        cin >> serviceType;
-        status = "Pending";
-    }
+        totalCost = 0;
 
-    void updateStatus() {
-        cout << "Update Status (Pending/InProgress/Completed): ";
-        cin >> status;
-    }
+        for(int i = 0; i < serviceCount; i++) {
+            cout << "\nSelect Service " << i+1;
+            cout << "\n1. Oil Change (500)";
+            cout << "\n2. Washing (300)";
+            cout << "\n3. Full Service (1500)";
+            cout << "\nChoice: ";
+            cin >> services[i];
 
-    void showService() {
-        cout << "\nCustomer ID: " << customerID << endl;
-        cout << "Service: " << serviceType << endl;
-        cout << "Status: " << status << endl;
-    }
-
-    int getCustomerID() { return customerID; }
-
-    void saveToFile() {
-        ofstream file("services.txt", ios::app);
-        file << customerID << " " << serviceType << " " << status << endl;
-        file.close();
-    }
-};
-
-// -------------------- BILLING (POLYMORPHISM) --------------------
-class Bill {
-public:
-    virtual void generateBill() {
-        cout << "Basic Bill Generated\n";
-    }
-};
-
-class DetailedBill : public Bill {
-public:
-    void generateBill() {
-        int cost;
-        cout << "Enter Service Cost: ";
-        cin >> cost;
-        cout << "Total Bill: Rs. " << cost << endl;
-    }
-};
-
-// -------------------- GLOBAL STORAGE --------------------
-vector<Customer> customers;
-vector<Vehicle> vehicles;
-vector<Service> services;
-
-// -------------------- FUNCTIONS --------------------
-void addCustomer() {
-    Customer c;
-    c.addCustomer();
-    c.saveToFile();
-    customers.push_back(c);
-    cout << "Customer Added Successfully!\n";
-}
-
-void addVehicle() {
-    Vehicle v;
-    v.addVehicle();
-    vehicles.push_back(v);
-    cout << "Vehicle Added Successfully!\n";
-}
-
-void bookService() {
-    Service s;
-    s.bookService();
-    s.saveToFile();
-    services.push_back(s);
-    cout << "Service Booked!\n";
-}
-
-void showAllCustomers() {
-    for (auto &c : customers) {
-        c.showCustomer();
-    }
-}
-
-void showAllServices() {
-    for (auto &s : services) {
-        s.showService();
-    }
-}
-
-void searchCustomer() {
-    int id;
-    cout << "Enter Customer ID to search: ";
-    cin >> id;
-
-    bool found = false;
-    for (auto &c : customers) {
-        if (c.getID() == id) {
-            c.showCustomer();
-            found = true;
+            if(services[i] == 1) totalCost += 500;
+            else if(services[i] == 2) totalCost += 300;
+            else if(services[i] == 3) totalCost += 1500;
         }
     }
 
-    if (!found)
-        cout << "Customer Not Found!\n";
+    void displayRecord() {
+        cout << "\nName: " << name;
+        cout << "\nPhone: " << phone;
+        cout << "\nVehicle No: " << vehicleNo;
+        cout << "\nModel: " << model;
+        cout << "\nDate: " << date;
+
+        cout << "\nServices: ";
+        for(int i = 0; i < serviceCount; i++) {
+            if(services[i] == 1) cout << "Oil ";
+            else if(services[i] == 2) cout << "Wash ";
+            else if(services[i] == 3) cout << "Full ";
+        }
+
+        cout << "\nTotal Cost: Rs." << totalCost << endl;
+    }
+
+    void generateBill() {
+        float gst = totalCost * 0.18;
+        float finalAmount = totalCost + gst;
+
+        cout << "\n------ BILL ------";
+        cout << "\nCustomer: " << name;
+        cout << "\nVehicle: " << vehicleNo;
+        cout << "\nBase Cost: Rs." << totalCost;
+        cout << "\nGST (18%): Rs." << gst;
+        cout << "\nTotal Amount: Rs." << finalAmount;
+        cout << "\n------------------\n";
+    }
+
+    void saveToFile() {
+        ofstream file("records.txt", ios::app);
+        file << name << "|" << phone << "|" << vehicleNo << "|" << model << "|" << date << "|";
+
+        for(int i = 0; i < serviceCount; i++) {
+            file << services[i];
+            if(i < serviceCount - 1) file << ",";
+        }
+
+        file << "|" << totalCost << endl;
+        file.close();
+    }
+
+    string getVehicleNo() {
+        return vehicleNo;
+    }
+
+    void loadFromLine(string line) {
+        stringstream ss(line);
+        string temp;
+
+        getline(ss, name, '|');
+        getline(ss, phone, '|');
+        getline(ss, vehicleNo, '|');
+        getline(ss, model, '|');
+        getline(ss, date, '|');
+
+        getline(ss, temp, '|');
+        stringstream s2(temp);
+        string val;
+        serviceCount = 0;
+
+        while(getline(s2, val, ',')) {
+            services[serviceCount++] = stoi(val);
+        }
+
+        ss >> totalCost;
+    }
+};
+
+// GLOBAL ARRAY (Feature 1)
+ServiceCenter records[100];
+int countRec = 0;
+
+// SEARCH (Feature 2)
+void searchRecord() {
+    string vno;
+    cout << "\nEnter Vehicle Number to Search: ";
+    cin >> vno;
+
+    for(int i = 0; i < countRec; i++) {
+        if(records[i].getVehicleNo() == vno) {
+            records[i].displayRecord();
+            return;
+        }
+    }
+    cout << "Record not found!\n";
 }
 
-void generateBill() {
-    DetailedBill b;
-    b.generateBill();
+// DELETE (Feature 4)
+void deleteRecord() {
+    string vno;
+    cout << "\nEnter Vehicle Number to Delete: ";
+    cin >> vno;
+
+    for(int i = 0; i < countRec; i++) {
+        if(records[i].getVehicleNo() == vno) {
+            for(int j = i; j < countRec-1; j++) {
+                records[j] = records[j+1];
+            }
+            countRec--;
+            cout << "Record deleted!\n";
+            return;
+        }
+    }
+    cout << "Record not found!\n";
 }
 
-// -------------------- MAIN --------------------
+// VIEW FILE + HISTORY (Feature 8,13,14)
+void viewFile() {
+    ifstream file("records.txt");
+    string line;
+
+    cout << "\n--- All Records ---\n";
+    while(getline(file, line)) {
+        cout << line << endl;
+    }
+    file.close();
+}
+
 int main() {
     int choice;
 
     do {
-        cout << "\n===== SMART VEHICLE SERVICE CENTER =====\n";
-        cout << "1. Add Customer\n";
-        cout << "2. Add Vehicle\n";
-        cout << "3. Book Service\n";
-        cout << "4. Show Customers\n";
-        cout << "5. Show Services\n";
-        cout << "6. Search Customer\n";
-        cout << "7. Generate Bill\n";
-        cout << "8. Exit\n";
-        cout << "Enter Choice: ";
+        cout << "\n\n==== SMART SERVICE CENTER ====";
+        cout << "\n1. Add Record";
+        cout << "\n2. Display All (Memory)";
+        cout << "\n3. Search";
+        cout << "\n4. Delete";
+        cout << "\n5. Generate Bill";
+        cout << "\n6. Save All to File";
+        cout << "\n7. View File Records";
+        cout << "\n8. Exit";
+        cout << "\nEnter choice: ";
         cin >> choice;
 
-        switch (choice) {
-        case 1: addCustomer(); break;
-        case 2: addVehicle(); break;
-        case 3: bookService(); break;
-        case 4: showAllCustomers(); break;
-        case 5: showAllServices(); break;
-        case 6: searchCustomer(); break;
-        case 7: generateBill(); break;
-        case 8: cout << "Exiting...\n"; break;
-        default: cout << "Invalid Choice!\n";
+        switch(choice) {
+            case 1:
+                records[countRec].addRecord();
+                countRec++;
+                break;
+
+            case 2:
+                for(int i = 0; i < countRec; i++) {
+                    records[i].displayRecord();
+                }
+                break;
+
+            case 3:
+                searchRecord();
+                break;
+
+            case 4:
+                deleteRecord();
+                break;
+
+            case 5:
+                if(countRec > 0)
+                    records[countRec-1].generateBill();
+                else
+                    cout << "No record!\n";
+                break;
+
+            case 6:
+                for(int i = 0; i < countRec; i++) {
+                    records[i].saveToFile();
+                }
+                cout << "Saved to file!\n";
+                break;
+
+            case 7:
+                viewFile();
+                break;
+
+            case 8:
+                cout << "Thank you!\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
         }
 
-    } while (choice != 8);
+    } while(choice != 8);
 
     return 0;
 }
